@@ -1,0 +1,28 @@
+# Tenant: payments
+# A product team that runs stateless services. Small, predictable footprint.
+#
+# Everything the team creates lives inside its own virtual control plane.
+# Only the workloads (pods, services, PVCs...) are synced down to the host
+# namespace "tenant-payments", where the policies below are enforced.
+
+policies:
+  # Hard ceiling on what this tenant can consume on the shared host cluster.
+  resourceQuota:
+    enabled: true
+    quota:
+      requests.cpu: "2"
+      requests.memory: 4Gi
+      limits.cpu: "4"
+      limits.memory: 8Gi
+      count/pods: 20
+      services.loadbalancers: 0
+
+  # Default requests/limits for pods that don't set their own,
+  # so the quota above never blocks a team that forgot to size a pod.
+  limitRange:
+    enabled: true
+
+  # Tenant workloads can talk to each other and to the internet,
+  # but not to other tenants or to private host-cluster ranges.
+  networkPolicy:
+    enabled: true

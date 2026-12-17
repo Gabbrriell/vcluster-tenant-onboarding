@@ -1,0 +1,47 @@
+# RBAC applied INSIDE each virtual cluster.
+# The tenant admin owns the virtual cluster and hands out narrower roles to their team.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apps
+---
+# Developers can deploy and change workloads in "apps", nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: developer
+  namespace: apps
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer-edit
+  namespace: apps
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+subjects:
+  - kind: ServiceAccount
+    name: developer
+    namespace: apps
+---
+# Auditors (security, finance, on-call) can read everything except secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: auditor
+  namespace: apps
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: auditor-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: auditor
+    namespace: apps

@@ -1,0 +1,24 @@
+# Tenant: ml-research
+# A data science team running training and batch jobs. Bigger, burstier footprint.
+#
+# Same isolation model as "payments", with a larger quota. On a GPU host cluster
+# this is where you would cap accelerators per tenant, e.g.:
+#   requests.nvidia.com/gpu: "4"
+# (left out here because the local kind cluster has no GPUs).
+
+policies:
+  resourceQuota:
+    enabled: true
+    quota:
+      requests.cpu: "3"
+      requests.memory: 6Gi
+      limits.cpu: "6"
+      limits.memory: 12Gi
+      count/pods: 40
+      services.loadbalancers: 0
+
+  limitRange:
+    enabled: true
+
+  networkPolicy:
+    enabled: true

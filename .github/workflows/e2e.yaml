@@ -1,0 +1,55 @@
+name: e2e
+
+# Spins up a real host cluster, creates the tenant clusters, and runs every
+# isolation check on each push and weekly, so the demo never silently rots.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VCLUSTER_VERSION: "0.37.8"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kind and the vcluster CLI
+        run: |
+          curl -sSLo kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+          curl -sSLo vcluster "https://github.com/loft-sh/vcluster/releases/download/v${VCLUSTER_VERSION}/vcluster-linux-amd64"
+          chmod +x kind vcluster && sudo mv kind vcluster /usr/local/bin/
+          vcluster telemetry disable || true
+          kind version && vcluster version && kubectl version --client && helm version
+
+      - name: Host cluster
+        run: make up
+
+      - name: Create tenant clusters
+        run: make tenants
+
+      - name: Apply RBAC
+        run: make rbac
+
+      - name: Deploy sample workloads
+        run: make workloads
+
+      - name: Verify isolation
+        run: make verify
+
+      - name: Tenant health report
+        if: always()
+        run: |
+          make report || true
+          [ -f .state/tenant-report.md ] && cat .state/tenant-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Debug info on failure
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide
+          kubectl get events -A --sort-by=.lastTimestamp | tail -50
