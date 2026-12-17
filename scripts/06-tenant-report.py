@@ -77,7 +77,11 @@ def collect(name, times):
 
     namespaces = names(tenant(name, "get", "ns", "-o", "name"), "namespace")
     user_ns = [n for n in namespaces if not n.startswith("kube-") and n != "default"]
-    deployments = len(names(tenant(name, "get", "deploy", "-A", "-o", "name"), "deployment.apps"))
+    # Count the team's own deployments, not vCluster's DNS in kube-system.
+    deploy_ns = names(tenant(name, "get", "deploy", "-A", "-o",
+                             'jsonpath={range .items[*]}deployment/{.metadata.namespace}{"\\n"}{end}'),
+                      "deployment")
+    deployments = sum(1 for ns_ in deploy_ns if not ns_.startswith("kube-"))
 
     pods = json.loads(host("get", "pods", "-n", ns, "-o", "json"))["items"]
     workload_pods = [p for p in pods

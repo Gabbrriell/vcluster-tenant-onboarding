@@ -59,7 +59,7 @@ Adding a tenant is just adding a folder: copy `tenants/payments` to `tenants/<ne
 
 ## The tenant report
 
-`make report` writes `.state/tenant-report.md`: provisioning time, namespaces, deployments, running pods and quota usage per tenant, plus flags:
+`make report` writes `.state/tenant-report.md` ([example from CI](examples/sample-tenant-report.md)): provisioning time, namespaces, deployments, running pods and quota usage per tenant, plus flags:
 
 - **Expansion signal:** a tenant above 80% of any quota. Time for a capacity or tier conversation.
 - **Adoption risk:** low usage with almost nothing deployed. Time for an enablement session.
