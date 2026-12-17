@@ -2,16 +2,16 @@
 
 # Tenant Health & Adoption Report
 
-Generated 2026-12-17 18:27 UTC from live cluster data.
+Generated 2026-12-17 18:30 UTC from live cluster data.
 
 ## Summary
 
 | Tenant | Status | Provisioned in | Namespaces | Deployments | Running pods | CPU quota | Memory quota | Pod quota |
 |---|---|---|---|---|---|---|---|---|
-| ml-research | Ready | 33s | 1 | 1 | 3 | 11% | 6% | 12% |
-| payments | Ready | 27s | 2 | 1 | 3 | 16% | 10% | 25% |
+| ml-research | Ready | 32s | 1 | 1 | 3 | 11% | 6% | 12% |
+| payments | Ready | 26s | 2 | 1 | 3 | 16% | 10% | 25% |
 
-Average time to a ready, isolated tenant cluster: **30s**.
+Average time to a ready, isolated tenant cluster: **29s**.
 
 ## Customer Success notes
 
