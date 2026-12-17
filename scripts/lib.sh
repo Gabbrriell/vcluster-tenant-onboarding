@@ -21,7 +21,7 @@ host_ns() { echo "tenant-$1"; }
 # vcluster connect opens a short-lived port-forward, runs the command, and closes it.
 vk() {
   local tenant="$1"; shift
-  vcluster connect "$tenant" -n "$(host_ns "$tenant")" --update-current=false -- kubectl "$@"
+  vcluster connect "$tenant" -n "$(host_ns "$tenant")" -- kubectl "$@"
 }
 
 c_green=$'\033[32m'; c_red=$'\033[31m'; c_blue=$'\033[34m'; c_off=$'\033[0m'

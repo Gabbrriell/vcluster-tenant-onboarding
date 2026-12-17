@@ -33,8 +33,13 @@ def host(*args):
 
 
 def tenant(name, *args):
-    return run(["vcluster", "connect", name, "-n", f"tenant-{name}",
-                "--update-current=false", "--", "kubectl", *args])
+    return run(["vcluster", "connect", name, "-n", f"tenant-{name}", "--", "kubectl", *args])
+
+
+def names(output, kind):
+    """Object names from `kubectl get -o name`, ignoring any CLI warnings mixed into stdout."""
+    prefix = f"{kind}/"
+    return [line.strip()[len(prefix):] for line in output.splitlines() if line.strip().startswith(prefix)]
 
 
 def parse_cpu(v):
@@ -70,9 +75,9 @@ def collect(name, times):
     created = datetime.fromisoformat(sts["metadata"]["creationTimestamp"].replace("Z", "+00:00"))
     ready = sts["status"].get("readyReplicas", 0) >= 1
 
-    namespaces = [n.split("/", 1)[1] for n in tenant(name, "get", "ns", "-o", "name").split()]
+    namespaces = names(tenant(name, "get", "ns", "-o", "name"), "namespace")
     user_ns = [n for n in namespaces if not n.startswith("kube-") and n != "default"]
-    deployments = len(tenant(name, "get", "deploy", "-A", "--no-headers").strip().splitlines())
+    deployments = len(names(tenant(name, "get", "deploy", "-A", "-o", "name"), "deployment.apps"))
 
     pods = json.loads(host("get", "pods", "-n", ns, "-o", "json"))["items"]
     workload_pods = [p for p in pods
